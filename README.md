@@ -35,15 +35,13 @@ Most agent setups are either one generalist doing everything, or a swarm of over
 - **Free-model first.** The default router uses OpenCode's free models and keeps paid upgrade slots documented, not hard-coded.
 - **Global by design.** Agents, commands, and the Chief skill are available in every project.
 
-## Quick start
+## Installation
 
-```powershell
-git clone https://github.com/bayusetiawan42/chief-opencode.git
-cd chief-opencode
-.\scripts\install.cmd
-```
+The recommended installation path is agent-driven. Open OpenCode and send it this prompt:
 
-The installer backs up the existing global config, copies the agents/command/skill, writes the managed config, installs external skills, and verifies discovery. The `.cmd` wrappers avoid PowerShell execution-policy issues.
+> Read https://raw.githubusercontent.com/bayusetiawan42/opencode-chief/master/INSTALL.md and follow it to install OpenCode Chief globally on this machine. Back up my existing OpenCode configuration first, preserve my models, providers, and credentials, and verify the installation when done.
+
+OpenCode will read `INSTALL.md` from the public repository and perform the installation. `INSTALL.md` is the source of truth for installation, verification, and troubleshooting.
 
 Then open any project and run:
 
@@ -151,7 +149,7 @@ To use paid models later, edit the `model:` line in the relevant agent file. See
 ## Repository layout
 
 ```text
-chief-opencode/
+opencode-chief/
 ├── agents/                 # source of truth for every global agent
 ├── commands/as-chief.md
 ├── skills/as-chief/

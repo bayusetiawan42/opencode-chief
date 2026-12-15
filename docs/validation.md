@@ -79,7 +79,7 @@ The non-interactive harness cancelled the question, and the Chief's final text c
 After the Windows compatibility work described below:
 
 - `list` returned `{"success":true,"count":0,"memories":[]}`.
-- `add` returned id `mem_1797308012735_fnpwpna2q` with tags `["validation","chief-opencode"]`.
+- `add` returned id `mem_1797308012735_fnpwpna2q` with tags `["validation","opencode-chief"]`.
 - `search` returned the memory with similarity `70`.
 - `forget` returned `{"success":true,"message":"Memory removed"}`.
 - A follow-up list/search returned zero results.
@@ -145,7 +145,7 @@ The repo's default memory file uses the working local model and q8 dtype. A plug
 ## Reproduce
 
 ```powershell
-cd C:\Users\bayus\Projects\chief-opencode
+cd C:\Users\bayus\Projects\opencode-chief
 .\scripts\verify.cmd
 opencode.cmd debug agents
 opencode.cmd mcp list
