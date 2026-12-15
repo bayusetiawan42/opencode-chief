@@ -1,6 +1,6 @@
 # Validation
 
-Validation performed on Windows on 2026-12-14/15 with OpenCode 2.5.1, Node.js 26.12.1, git 2.56.1, and GitHub CLI 2.106.1. The Chief response protocol change, the Chief's full shell access, the subagent recovery contract, and the Chief voice contract were installed and revalidated on 2026-12-15; evidence is in the Chief response protocol, Chief shell access, Subagent recovery, and Chief voice subsections below.
+Validation performed on Windows on 2026-12-14/15 with OpenCode 2.5.1, Node.js 26.12.1, git 2.56.1, and GitHub CLI 2.106.1. The Chief response protocol change, the Chief's full shell access, the subagent recovery contract, the Chief voice contract, and the anti-slop external skills and gate were installed and revalidated on 2026-12-15; evidence is in the Chief response protocol, Chief shell access, Subagent recovery, Chief voice, and Anti-slop gate subsections below.
 
 Overall result: **pass**, with the limitations listed below.
 
@@ -12,7 +12,7 @@ Overall result: **pass**, with the limitations listed below.
 | Agents | 8 agents discovered: chief, planner, coding, debugger, reviewer, testing, research, documentation | PASS |
 | Command | `commands/as-chief.md` exists and expands | PASS |
 | Skill | `as-chief` skill exists and is loaded by the Chief | PASS |
-| External skills | 13 skills present with licenses/attribution | PASS |
+| External skills | 20 skills present with licenses/attribution | PASS |
 | Plugins | `opencode-dcp 3.2.2` and `opencode-mem 3.1.0` loaded | PASS |
 | MCP | Context7 connected; Playwright connected | PASS |
 | Free model | Probe returned `PROBE_OK` | PASS |
@@ -23,6 +23,7 @@ Overall result: **pass**, with the limitations listed below.
 | Chief shell access | Full shell grant installed (`shell: *` allow, `edit: *` deny); one live `git status --short` ran with no permission prompt; assertions proven by negative tests | PASS |
 | Subagent recovery | Installed agent and skill carry the one-`continue` recovery contract for `state="failed"`/`state="error"`, checked by 8 assertions; one live quota-error resume completed, autonomous adherence not tested | PASS |
 | Chief voice | Installed agent and skill contain the 14-bullet voice contract with 14 anchor assertions, including that the intake sections follow the line rules and no file says "one line each"; rendered line length and readability not measured | PASS |
+| Anti-slop | Manifest, MIT license, agent/skill gate text, and the 7 installed skills verified by 21 assertions; the skills are advertised in a live session, but no live turn was observed obeying the gate | PASS |
 | Memory CRUD | Add, search, forget round trip; UI returned HTTP 200 | PASS |
 | Playwright browser | Navigated to a data URL; found `PLAYWRIGHT_OK`; closed browser | PASS |
 | Context7 query | Connected, but query returned monthly quota exceeded | LIMITED |
@@ -40,7 +41,7 @@ Overall result: **pass**, with the limitations listed below.
 - `default_agent: build`, free DeepSeek Flash default, DCP and memory plugins.
 - Context7 URL and pinned Playwright package `@playwright/mcp@0.0.87`.
 - `git push` approval permission.
-- All 13 external skills.
+- All 13 external skills (that run predates the anti-slop skills).
 - `opencode debug agents` discovery for all 8 agents.
 - Free model probe `PROBE_OK`.
 - `Context7 reports connected` and `Playwright reports connected`.
@@ -102,7 +103,7 @@ FAIL_COUNT=0
 EXITCODE=0
 ```
 
-The offline slice (`-SkipRuntime`) was 82 PASS / 0 FAIL. Runtime was 13 assertions, all passing: 8/8 agents discovered, `free model probe returned PROBE_OK`, Context7 connected, Playwright connected, both plugins listed. This run predates the `Chief shell access`, `Subagent recovery`, and `Chief voice` groups; the current full run is 122 PASS / 0 FAIL.
+The offline slice (`-SkipRuntime`) was 82 PASS / 0 FAIL. Runtime was 13 assertions, all passing: 8/8 agents discovered, `free model probe returned PROBE_OK`, Context7 connected, Playwright connected, both plugins listed. This run predates the `Chief shell access`, `Subagent recovery`, `Chief voice`, and anti-slop groups; the current full run is 150 PASS / 0 FAIL.
 
 The `Chief response protocol` group has 21 assertions. Per file (`agents\chief.md` and `skills\as-chief\SKILL.md`): two clarification labels, three exact intake bullets (`- **Context and conflicts** —`, `- **Risks** —`, `- **Alternatives** —`), a structural heading, and a skeleton-order check. For `commands\as-chief.md`: two labels, three section names, the inspection step, and an order check.
 
@@ -156,7 +157,7 @@ FAIL_COUNT=0
 EXITCODE=0
 ```
 
-The `Chief response protocol` group remains at 21 assertions. The new `Chief shell access` group has 5: shell on resource `*` with effect `allow`; exactly one shell rule; no shell rule with effect `deny` or `ask`; edit on `*` denied; exactly one edit rule. This run predates the `Subagent recovery` and `Chief voice` groups; the current full run is 122 PASS / 0 FAIL.
+The `Chief response protocol` group remains at 21 assertions. The new `Chief shell access` group has 5: shell on resource `*` with effect `allow`; exactly one shell rule; no shell rule with effect `deny` or `ask`; edit on `*` denied; exactly one edit rule. This run predates the `Subagent recovery`, `Chief voice`, and anti-slop groups; the current full run is 150 PASS / 0 FAIL.
 
 Behavioral check:
 
@@ -208,7 +209,7 @@ FAIL_COUNT=0
 EXITCODE=0
 ```
 
-The `Subagent recovery` group has 8 assertions, 4 per file (`agents\chief.md` and `skills\as-chief\SKILL.md`): the exact `continue`/`sessionID` phrase; the one-automatic-continue cap; no replacement subagent and no self-work; and recognition of both `state="failed"` and `state="error"`. The protocol group remains at 21 and the shell group at 5. The recovery group adds 8 assertions to the previous 100, for 108 at that point; the `Chief voice` group adds 8 more, for 116 there; the intake-readability correction adds 6 more, for 122 current.
+The `Subagent recovery` group has 8 assertions, 4 per file (`agents\chief.md` and `skills\as-chief\SKILL.md`): the exact `continue`/`sessionID` phrase; the one-automatic-continue cap; no replacement subagent and no self-work; and recognition of both `state="failed"` and `state="error"`. The protocol group remains at 21 and the shell group at 5. The recovery group adds 8 assertions to the previous 100, for 108 at that point; the `Chief voice` group adds 8 more, for 116 there; the intake-readability correction adds 6 more, for 122 there; the external-skill loop's 7 new existence checks and the 21-assertion anti-slop group bring the current total to 150.
 
 Negative test: removing `state="error"` from a temp `agents\chief.md` produced exactly one failure:
 
@@ -229,7 +230,7 @@ Contract: both installed files contain the same 14-bullet voice section. The ope
 
 Intake-readability correction: the earlier contract treated the blockquote and intake sections as exempt protocol, and the sections rendered as long single lines. The prompts now keep the protocol's position and structure but apply the line rules to its text, and the proportional-detail paragraph ends "Keep each section to a few short lines; a single long line is not proportional detail." Remaining "one line each" phrasings became "short separate lines" and "one short block each"; `Select-String` finds no "one line each" in either file. README items 3 and 5 and architecture items 3 and 5 now state that the protocol is not exempt.
 
-Installed with:
+Installed with (voice round, before the anti-slop skills):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -SkipExternalSkills
@@ -277,6 +278,50 @@ All other groups still passed in both runs.
 Final tightening round: three prompt shapes were fixed in both files — the voice intro now reads "These rules govern the response body, and the line rules also govern the protocol text."; the three intake skeleton placeholders read `<one or two short lines>` (one of them `<one or two short lines, from what you inspected>`); and the trivial-request example puts each intake section on its own line instead of one prose paragraph. README and architecture item 5 now carry "(completeness-required evidence exempt)" after "at most five visible list items". The absence assertion hardened from a case-sensitive `.Contains('one line each')` to `-not ($voiceRaw -match '(?i)one line (each|per)')`, with the same message and assertion count; it matches `One line each`, `one line per section`, and `one line per`, does not match `one line of` or `one short block each`, and neither current prompt file matches it. The assertion count and total are unchanged.
 
 SHA256 parity: repository and installed copies match (all `match=True`) — agent `A75218E1C9A5BF11`, skill `D8718A7687E0BF62`, command `317243E8C2C9C111`. Repo state at verification, including this validation edit: six modified files (`README.md`, `agents/chief.md`, `docs/architecture.md`, `docs/validation.md`, `scripts/verify.ps1`, `skills/as-chief/SKILL.md`), no untracked files.
+
+### Anti-slop gate
+
+Contract: the Chief must load `antislop`, plus the matching `antislop-*` specialty, before writing, reviewing, or accepting UI, web pages, user-facing copy, or code-comment work. Every such delegation brief must require the specialist to load the same skill and return the Delivery Gate PASS/FAIL with findings; a review without the gate result is sent back. Backend, data, infrastructure, and test-only work is excluded.
+
+`external/manifest.json` gained a third repository, `anti-slop` (`miqdadbadjuber/anti-slop`, commit `823aa67efe896817bc6699769dd778f0dea04059`, MIT) with 7 skills; the external total goes from 13 to 20. `external/licenses/anti-slop-LICENSE.txt` is the upstream MIT text (1083 bytes, no BOM).
+
+Installed with external skills enabled:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1
+```
+
+Backup taken before install: `C:\Users\bayus\.config\opencode-backups\pre-chief-20261215-153451`. All three repositories downloaded, and the installer printed an `Installed skill:` line for each of the 7 anti-slop ids under `C:\Users\bayus\.config\opencode\skills\external`.
+
+The install-time offline count printed `OFFLINE_PASS=138` because a temporary count pin was still present. That pin was removed afterwards (it made the manifest negative test fail twice instead of once), so the final script yields 137 offline. The full check passed:
+
+```text
+PASS_COUNT=150
+FAIL_COUNT=0
+EXITCODE=0
+```
+
+Arithmetic: 122 previous + 7 new per-skill existence checks (the manifest-driven loop now covers 20 skills instead of 13) + 21 anti-slop assertions = 150; offline 137.
+
+The `Anti-slop` group has 21 assertions: the manifest parses; it has 3 repositories with last repo id `anti-slop`; the pinned commit and MIT license; exactly the 7 expected skill ids; the license file exists and starts with `MIT License`; three assertions each on the installed agent and skill (`## Anti-slop gate` heading, ``Load `antislop` with the skill tool``, `Delivery Gate result`); and 7 installed-skill existence checks. There was no hardcoded `13` to update: the external-skill expectation is manifest-driven and now reports `Expected external skills: 20`.
+
+Negative test A: removing the `## Anti-slop gate` heading from a temp `agents\chief.md` produced one failure, exit 1; the temp file was deleted:
+
+```text
+FAIL agents\chief.md contains the 'Anti-slop gate' section
+```
+
+Negative test B: removing `antislop-pixel` from the anti-slop array in a temp repo copy (the manifest is read from the repo root, not the config dir) produced one failure, exit 1; the real manifest was untouched and the temp copy deleted:
+
+```text
+FAIL anti-slop lists exactly the 7 expected skill ids (found: antislop, antislop-ui, antislop-copywriting, antislop-human, antislop-layoutmobile, antislop-code)
+```
+
+Installed tree: `superpowers` 8 skills, `anthropic-skills` 5 skills, `anti-slop` 7 skills; all seven anti-slop `SKILL.md` files are present.
+
+Discovery: after install, the seven skills (`antislop`, `antislop-code`, `antislop-copywriting`, `antislop-human`, `antislop-layoutmobile`, `antislop-pixel`, `antislop-ui`) appear in the running session's available-skill list with the upstream descriptions, e.g. `antislop`: "Anti Slop: Rules for AI Coding Agents. Use when a task generates, edits, or reviews UI, web pages, user-facing copy, or code comments. Not for backend, data, infrastructure, or test-only work." They are advertised, not merely on disk.
+
+SHA256 parity: repository and installed copies match (all `match=True`) — agent `4420161F637CE752`, skill `3CCD1287B47D6783`, command `317243E8C2C9C111`. Repo state, including this validation edit: eight modified files (`README.md`, `agents/chief.md`, `docs/architecture.md`, `docs/validation.md`, `external/README.md`, `external/manifest.json`, `scripts/verify.ps1`, `skills/as-chief/SKILL.md`), plus untracked `external/licenses/anti-slop-LICENSE.txt`.
 
 ### Memory
 
@@ -358,6 +403,11 @@ The repo's default memory file uses the working local model and q8 dtype. A plug
 - **Voice placeholder wording not asserted:** no check verifies the `<one or two short lines>` placeholders or the per-line trivial-request example.
 - **Docs text outside `verify.ps1`:** the checks read `agents\chief.md` and `skills\as-chief\SKILL.md`, not `README.md` or `docs\architecture.md`, so the docs qualifier is not machine-verified.
 - **Voice bullet count not asserted:** the group does not check that the section has 14 bullets.
+- **Anti-slop gate is prompt-level:** nothing runtime-enforces the load-or-return-gate rule; no live turn was observed obeying it.
+- **Pinned commit is a string check:** the assert compares the manifest string, not that the downloaded tarball came from that commit.
+- **Upstream skill content not asserted:** the checks confirm the seven anti-slop skills exist and are advertised, not what they contain or whether they improve output.
+- **Total and split not pinned:** no single assertion pins the 20 total or the 8/5/7 tree split; only anti-slop's own 7 ids are pinned.
+- **Gate text presence only:** the agent and skill checks confirm the gate phrases exist, not their placement or uniqueness.
 - **DCP:** loaded and configured, but a long-session pruning stress test was not performed.
 - **Statusline plugin:** evaluated and removed. It is TUI-only and could not be validated non-interactively; keeping it would add risk without being required.
 - **Paid models:** unavailable until credit is added; the router is free-only.

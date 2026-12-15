@@ -283,6 +283,59 @@ else {
     Write-Fail "external manifest is missing"
 }
 
+Write-Host ""
+Write-Host "Anti-slop" -ForegroundColor Cyan
+
+$antiSlopSkillIds = @("antislop", "antislop-ui", "antislop-copywriting", "antislop-human", "antislop-layoutmobile", "antislop-code", "antislop-pixel")
+if (Test-Path -LiteralPath $manifestPath) {
+    try {
+        $antiSlopManifest = Get-Content -Raw -LiteralPath $manifestPath | ConvertFrom-Json
+        Write-Pass "external\manifest.json parses for the anti-slop group"
+        $antiSlopRepositories = @($antiSlopManifest.repositories)
+        Test-Check ($antiSlopRepositories.Count -eq 3) "external\manifest.json lists 3 repositories (found $($antiSlopRepositories.Count))"
+        if ($antiSlopRepositories.Count -gt 0) {
+            $antiSlopRepository = $antiSlopRepositories[$antiSlopRepositories.Count - 1]
+            Test-Check ($antiSlopRepository.id -eq "anti-slop") "last manifest repository is anti-slop (found '$($antiSlopRepository.id)')"
+            Test-Check ($antiSlopRepository.commit -eq "823aa67efe896817bc6699769dd778f0dea04059") "anti-slop pins commit 823aa67efe896817bc6699769dd778f0dea04059"
+            Test-Check ($antiSlopRepository.license -eq "MIT") "anti-slop license is MIT (found '$($antiSlopRepository.license)')"
+            $antiSlopManifestIds = @($antiSlopRepository.skills | ForEach-Object { $_.id })
+            $manifestIdList = ($antiSlopManifestIds | Sort-Object) -join ","
+            $expectedIdList = ($antiSlopSkillIds | Sort-Object) -join ","
+            Test-Check ($manifestIdList -eq $expectedIdList) "anti-slop lists exactly the 7 expected skill ids (found: $($antiSlopManifestIds -join ', '))"
+        }
+    }
+    catch {
+        Write-Fail "external\manifest.json failed to parse for the anti-slop group: $($_.Exception.Message)"
+    }
+}
+else {
+    Write-Fail "external\manifest.json is missing; cannot verify anti-slop"
+}
+
+$antiSlopLicensePath = Join-Path $RepoRoot "external\licenses\anti-slop-LICENSE.txt"
+Test-Check (Test-Path -LiteralPath $antiSlopLicensePath) "external\licenses\anti-slop-LICENSE.txt exists"
+if (Test-Path -LiteralPath $antiSlopLicensePath) {
+    $antiSlopLicenseFirstLine = (Get-Content -LiteralPath $antiSlopLicensePath -TotalCount 1)
+    Test-Check ($antiSlopLicenseFirstLine.StartsWith("MIT License")) "anti-slop license starts with 'MIT License' (found '$antiSlopLicenseFirstLine')"
+}
+
+foreach ($antiSlopGateTarget in @("agents\chief.md", "skills\as-chief\SKILL.md")) {
+    $antiSlopGatePath = Join-Path $ConfigDir $antiSlopGateTarget
+    if (-not (Test-Path -LiteralPath $antiSlopGatePath)) {
+        Write-Fail "$antiSlopGateTarget is missing; cannot verify the anti-slop gate"
+        continue
+    }
+    $antiSlopGateRaw = Get-Content -Raw -LiteralPath $antiSlopGatePath -Encoding UTF8
+    Test-Check ($antiSlopGateRaw.Contains("Anti-slop gate")) "$antiSlopGateTarget contains the 'Anti-slop gate' section"
+    Test-Check ($antiSlopGateRaw.Contains('Load `antislop` with the skill tool')) "$antiSlopGateTarget tells the Chief to load antislop with the skill tool"
+    Test-Check ($antiSlopGateRaw.Contains("Delivery Gate result")) "$antiSlopGateTarget requires a Delivery Gate result"
+}
+
+foreach ($antiSlopSkillId in $antiSlopSkillIds) {
+    $antiSlopInstalledSkill = Join-Path $ConfigDir ("skills\external\anti-slop\" + $antiSlopSkillId + "\SKILL.md")
+    Test-Check (Test-Path -LiteralPath $antiSlopInstalledSkill) "installed anti-slop skill $antiSlopSkillId exists"
+}
+
 if ($SkipRuntime) {
     Write-Host ""
     Write-Host "Runtime checks skipped (-SkipRuntime)." -ForegroundColor Yellow

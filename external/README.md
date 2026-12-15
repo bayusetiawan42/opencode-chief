@@ -8,8 +8,9 @@ Chief OpenCode deliberately does **not** ship a bespoke skill collection for eve
 | --- | --- | --- | --- |
 | [Superpowers](https://github.com/obra/superpowers) | `522986d` | MIT | `brainstorming`, `writing-plans`, `executing-plans`, `systematic-debugging`, `test-driven-development`, `requesting-code-review`, `verification-before-completion`, `using-git-worktrees` |
 | [Anthropic Skills](https://github.com/anthropics/skills) | `c82f95b` | Apache-2.0 | `frontend-design`, `webapp-testing`, `mcp-builder`, `skill-creator`, `doc-coauthoring` |
+| [Anti-Slop](https://github.com/miqdadbadjuber/anti-slop) | `823aa67` | MIT | `antislop`, `antislop-ui`, `antislop-copywriting`, `antislop-human`, `antislop-layoutmobile`, `antislop-code`, `antislop-pixel` |
 
-13 skills total.
+20 skills total.
 
 ## Why these
 
@@ -18,8 +19,11 @@ Chief OpenCode deliberately does **not** ship a bespoke skill collection for eve
 - **Frontend and browser work:** `frontend-design` and `webapp-testing` pair naturally with the Playwright MCP server.
 - **Platform work:** `mcp-builder` and `skill-creator` cover extension work without adding another agent role.
 - **Documentation:** `doc-coauthoring` complements the Documentation agent for long-form work.
+- **UI, copy, and code-comment quality:** Anti-Slop is a filter, not a style guide. The Chief must load `antislop` before producing or reviewing UI, web pages, user-facing copy, or code comments, and add the matching `antislop-*` skill for the medium.
 
 **Not installed:** Superpowers' orchestration plugin and its `using-superpowers`, `dispatching-parallel-agents`, and `subagent-driven-development` skills. They duplicate or conflict with the Chief's own orchestration contract. The skills are installed individually; the plugin is not.
+
+**Anti-Slop gate:** the mandatory load-and-gate rule lives in the Chief contract (`agents/chief.md` and the `as-chief` skill), not in a plugin. Only the skills are installed.
 
 ## How installation works
 
@@ -28,6 +32,7 @@ Chief OpenCode deliberately does **not** ship a bespoke skill collection for eve
 ```text
 ~/.config/opencode/skills/external/superpowers/<skill>/SKILL.md
 ~/.config/opencode/skills/external/anthropic-skills/<skill>/SKILL.md
+~/.config/opencode/skills/external/anti-slop/<skill>/SKILL.md
 ```
 
 Each source's license and an attribution file are copied next to the skills. OpenCode discovers each `SKILL.md`; the grouping directories are not skills themselves.

@@ -8,7 +8,7 @@ A professional, multi-agent OpenCode ecosystem: one orchestrator, seven speciali
 
 [![OpenCode](https://img.shields.io/badge/OpenCode-2.5%2B-111827?style=flat-square)](https://opencode.ai)
 [![Agents](https://img.shields.io/badge/agents-8-0ea5e9?style=flat-square)](#the-team)
-[![Skills](https://img.shields.io/badge/external%20skills-13-8b5cf6?style=flat-square)](#external-skills)
+[![Skills](https://img.shields.io/badge/external%20skills-20-8b5cf6?style=flat-square)](#external-skills)
 [![MCP](https://img.shields.io/badge/MCP-Context7%20%2B%20Playwright-10b981?style=flat-square)](#mcp-servers)
 [![License](https://img.shields.io/badge/license-MIT-f59e0b?style=flat-square)](LICENSE)
 
@@ -129,6 +129,7 @@ Curated, pinned, attributed:
 
 - **Superpowers** (MIT): brainstorming, writing plans, executing plans, systematic debugging, TDD, requesting code review, verification before completion, git worktrees.
 - **Anthropic Skills** (Apache-2.0): frontend design, webapp testing, MCP builder, skill creator, doc co-authoring.
+- **Anti-Slop** (MIT): a filter for UI, web pages, user-facing copy, and code comments, with the `antislop` core plus UI, copywriting, human, layout/mobile, code, and pixel variants; the Chief loads it for that work and requires its Delivery Gate result.
 
 See [`external/README.md`](external/README.md) and [`external/manifest.json`](external/manifest.json) for exact repositories, commits, licenses, and installed skill IDs.
 
@@ -182,7 +183,7 @@ opencode.cmd mcp list
 opencode.cmd plugin list
 ```
 
-Expected: 8 custom agents, `/as-chief` command, `as-chief` skill, 13 external skills, Context7 connected, Playwright connected, DCP and opencode-mem loaded.
+Expected: 8 custom agents, `/as-chief` command, `as-chief` skill, 20 external skills, Context7 connected, Playwright connected, DCP and opencode-mem loaded.
 
 ## Credits
 

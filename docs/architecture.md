@@ -14,7 +14,7 @@ Chief OpenCode is a global OpenCode V2 setup: one orchestrator, seven specialist
 ├── commands/as-chief.md   /as-chief entry point
 └── skills/
     ├── as-chief/          orchestration playbook
-    └── external/          13 pinned upstream skills
+    └── external/          20 pinned upstream skills
 ```
 
 The repository is the source of truth. `scripts/install.cmd` (which runs `install.ps1` with an execution-policy bypass) copies these files into the global config, merges `opencode.json` instead of replacing existing models/providers, and backs up the previous config first.
@@ -60,7 +60,7 @@ The Chief must:
 5. Write in a balanced high-signal voice: lead with the outcome, one idea per line, paragraphs of at most three sentences, at most five visible list items (completeness-required evidence exempt), one next action, and no recap or closer. The opening blockquote and three intake sections keep their structure and position as protocol, but their text follows the same line rules: one short idea per line, with an item broken onto an indented line rather than run long. Expand for risk, ambiguity, or explanation, since safety and clarity override brevity.
 6. Use OpenCode's native `question` tool for decisions that materially change the outcome.
 7. Select only the specialists the task needs.
-8. Send bounded briefs with context, constraints, and acceptance criteria.
+8. Send bounded briefs with context, constraints, and acceptance criteria; for UI, copy, or code-comment work, require the Anti-Slop skill and its Delivery Gate result.
 9. Resume a subagent whose result is `state="failed"` or `state="error"`, or a transient error (rate limit, network, timeout, provider 5xx, interrupted run) once, by calling `subagent` with the same `sessionID` and the prompt `continue`. If it fails again, stop and report options to the user; do not spawn a replacement subagent or do the work yourself, and state the exception if the original session is unusable.
 10. Require tests and review for code changes.
 11. Report evidence, files changed, and remaining risks.
@@ -143,6 +143,7 @@ External skills are pinned by repository commit and installed with attribution:
 
 - **Superpowers** (`obra/superpowers`, MIT): brainstorming, writing plans, executing plans, systematic debugging, TDD, requesting code review, verification before completion, git worktrees.
 - **Anthropic Skills** (`anthropics/skills`, Apache-2.0): frontend design, webapp testing, MCP builder, skill creator, doc co-authoring.
+- **Anti-Slop** (`miqdadbadjuber/anti-slop`, `823aa67`, MIT): `antislop`, `antislop-ui`, `antislop-copywriting`, `antislop-human`, `antislop-layoutmobile`, `antislop-code`, `antislop-pixel`. The Chief must load `antislop` before work that produces or reviews UI, web pages, user-facing copy, or code comments, add the matching specialty skill, and require every such delegation to load it and return the Delivery Gate result (a review without it is sent back); backend, data, infrastructure, and test-only work is out of scope. The gate is prompt-level, not runtime-enforced.
 
 They live under `skills/external/<repo>/<skill>/` with `ATTRIBUTION.md` and `LICENSE.txt` at the group level. The manifest records exact commits and licenses. No per-role internal skill collections are created; the agents share the same curated library.
 

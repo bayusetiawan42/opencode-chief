@@ -74,6 +74,44 @@
           "purpose": "Collaborative long-form document drafting"
         }
       ]
+    },
+    {
+      "id": "anti-slop",
+      "name": "Anti-Slop",
+      "url": "https://github.com/miqdadbadjuber/anti-slop",
+      "commit": "823aa67efe896817bc6699769dd778f0dea04059",
+      "license": "MIT",
+      "licenseFile": "external/licenses/anti-slop-LICENSE.txt",
+      "skills": [
+        {
+          "id": "antislop",
+          "purpose": "Core filter: slop rules, tiers, the Delivery Gate, and liveliness"
+        },
+        {
+          "id": "antislop-ui",
+          "purpose": "Layout, color, components, decoration, motion, structure, and page performance"
+        },
+        {
+          "id": "antislop-copywriting",
+          "purpose": "Headlines, CTAs, tone, fake stats, anti-AI writing, and markdown hygiene"
+        },
+        {
+          "id": "antislop-human",
+          "purpose": "Contrast, keyboard, focus, states, and interaction affordances"
+        },
+        {
+          "id": "antislop-layoutmobile",
+          "purpose": "Reflow across screen widths, breakpoints, grids, overflow, and tap targets"
+        },
+        {
+          "id": "antislop-code",
+          "purpose": "Which AI-slop code comments to remove and which to keep"
+        },
+        {
+          "id": "antislop-pixel",
+          "purpose": "Reference measurement from a screenshot, link, or recording into HTML/CSS or a design spec"
+        }
+      ]
     }
   ]
 }

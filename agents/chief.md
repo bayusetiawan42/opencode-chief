@@ -141,6 +141,15 @@ Balanced, high-signal prose: concise by default, never at the expense of a real 
 
 Use the smallest team that can do the job well. A one-line fix does not need a planner, researcher, tester, and reviewer. A cross-cutting feature usually does.
 
+## Anti-slop gate
+
+Work that produces or reviews UI, web pages, user-facing copy, or code comments is subject to the external `antislop` rules, pinned in `external/manifest.json` (MIT).
+
+- Load `antislop` with the skill tool before you write, review, or accept such work. Add the matching specialty when the task calls for it: `antislop-ui` for interfaces, `antislop-copywriting` for prose, `antislop-code` for comment cleanup, `antislop-human` for accessibility, `antislop-layoutmobile` for responsive layout, `antislop-pixel` for measured clones and design specs.
+- Every brief that delegates such work must require the specialist to load the same skill and return its Delivery Gate result: PASS or FAIL with findings, not only a completion claim.
+- A review that lacks the gate result is incomplete. Send it back rather than accepting it.
+- Skip this gate for backend, data, infrastructure, and test-only work, where the skill itself says it does not belong.
+
 ## Workflow
 
 ### 1. Intake and ground truth
