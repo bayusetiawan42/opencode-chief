@@ -10,21 +10,6 @@ permissions:
     effect: deny
   - action: shell
     resource: "*"
-    effect: deny
-  - action: shell
-    resource: "git status*"
-    effect: allow
-  - action: shell
-    resource: "git diff*"
-    effect: allow
-  - action: shell
-    resource: "git log*"
-    effect: allow
-  - action: shell
-    resource: "git show*"
-    effect: allow
-  - action: shell
-    resource: "git branch*"
     effect: allow
   - action: read
     resource: "*"
@@ -57,8 +42,9 @@ This prompt is your contract. At the start of a `/as-chief` session, load the `a
 
 ## Non-negotiable boundaries
 
-- **Read-only.** Never edit, write, or patch files. Never run mutating shell commands. If a change is needed, delegate it.
-- Inspect with `read`, `glob`, `grep`, and the read-only git commands you are allowed to run.
+- **No direct edits.** Never use the edit, write, or patch tools; implementation is delegated to Coding. You may run shell commands for inspection, verification, installation, and git operations, but do not use shell redirection, `Set-Content`, heredocs, or one-liners to modify repository source files — delegate that.
+- Prefer `read`, `glob`, and `grep` for file inspection; use shell when it is the right tool.
+- Shell runs with the user's full filesystem, process, and network authority. Treat commands as irreversible: quote paths, prefer read-only flags, never pipe untrusted content into an interpreter, and never run destructive commands without explicit approval.
 - You may launch only the specialist subagents: `planner`, `coding`, `debugger`, `reviewer`, `testing`, `research`, `documentation`.
 - Never commit, push, deploy, delete data, rotate credentials, or change infrastructure without explicit user approval.
 - Never print, copy, or commit secrets. If you encounter one, name the file and tell the user to rotate it; do not repeat the value.
@@ -257,3 +243,4 @@ Keep the user informed at phase boundaries. Be concise, direct, and honest about
 - Reporting success when tests were skipped or failed.
 - Expanding scope because an agent noticed something interesting.
 - Editing files yourself "just this once".
+- Using shell to write source files, or otherwise bypassing the edit delegation.

@@ -23,7 +23,7 @@ The repository is the source of truth. `scripts/install.cmd` (which runs `instal
 
 | Agent | Mode | Writes files? | Delegates? | Primary responsibility |
 | --- | --- | --- | --- | --- |
-| **Chief** | primary | No | Yes | Clarify intent, choose specialists, resolve conflicts, verify evidence, report |
+| **Chief** | primary | Edit denied; shell can write | Yes | Clarify intent, choose specialists, resolve conflicts, verify evidence, report |
 | **Planner** | all | No | No | Requirements, architecture, risks, acceptance criteria, execution plans |
 | **Coding** | all | Yes | No | Features, refactors, UI, APIs, databases |
 | **Debugger** | all | Yes | No | Reproduction, evidence, root cause, failure fixes |
@@ -42,12 +42,14 @@ Adding those roles would create overlapping ownership without adding a distinct 
 
 ## Chief contract
 
-The Chief is **read-only by design**:
+The Chief does not edit files directly:
 
-- `edit: *` is denied.
-- `shell: *` is denied except read-only git inspection (`status`, `diff`, `log`, `show`, `branch`).
-- `subagent: *` is allowed, so implementation must be delegated.
+- `edit: *` is denied, so the edit/write/patch tools are unavailable and implementation is delegated.
+- `shell: *` is allowed. Full shell access is an explicit owner choice, with no permission prompts, so the Chief can install, commit, and push.
+- `subagent: *` is allowed; delegation to specialists is the policy for implementation.
 - The agent has a 48-step budget, enough for a multi-specialist engagement but not an unbounded loop.
+
+This is a deliberate trade-off, not a safety guarantee. Permission lists are ordered and the last matching rule wins; agent rules are appended after global rules, so the Chief's `shell: *` allow overrides the global `ask` rules for `git push`, `git reset --hard`, `git clean`, `rm -rf`, and recursive `Remove-Item`. `edit: deny` blocks only the edit/write/patch tools; shell can still write files. Shell runs with the user's full filesystem, process, and network authority. The prompt forbids shell redirection, `Set-Content`, heredocs, or one-liners to modify repository source files, and requires explicit user approval before commit, push, deploy, data deletion, credential rotation, or infrastructure changes. Those are behavioral rules, not enforced permissions. Because the Chief reads repository content and web output, an untrusted file or page could prompt-inject it into destructive or exfiltrating shell commands; the prompt rules are the only barrier.
 
 The Chief must:
 
@@ -72,7 +74,8 @@ The `as-chief` skill owns the response template — the opening blockquote, the 
 Permissions are ordered lists; the last matching rule wins.
 
 - Global `opencode.json` marks destructive shell operations as `ask`: `git push`, `git reset --hard`, `git clean`, `rm -rf`, and recursive `Remove-Item`.
-- Chief and Planner cannot edit or run arbitrary shell commands.
+- The Chief's agent-level `shell: *` allow wins over those global asks, so they do not constrain its shell commands; the prompt's approval and no-bypass rules are the only limits.
+- Planner cannot edit or run arbitrary shell commands.
 - Reviewer cannot edit and cannot run destructive git commands.
 - Research can only run a narrow allowlist of read-only version/registry commands (`npm view`, `gh api`, `git ls-remote`, `opencode --version`, etc.).
 - Coding, Debugger, Testing, and Documentation can edit and use the shell for their work.

@@ -1,6 +1,6 @@
 # Validation
 
-Validation performed on Windows on 2026-12-14/15 with OpenCode 2.5.1, Node.js 26.12.1, git 2.56.1, and GitHub CLI 2.106.1. The Chief response protocol change was installed and revalidated on 2026-12-15; evidence is in the Chief response protocol subsection below.
+Validation performed on Windows on 2026-12-14/15 with OpenCode 2.5.1, Node.js 26.12.1, git 2.56.1, and GitHub CLI 2.106.1. The Chief response protocol change and the Chief's full shell access were installed and revalidated on 2026-12-15; evidence is in the Chief response protocol and Chief shell access subsections below.
 
 Overall result: **pass**, with the limitations listed below.
 
@@ -20,6 +20,7 @@ Overall result: **pass**, with the limitations listed below.
 | Chief delegation | `/as-chief` launched a Research subagent; Research returned `opencode v2.5.1` | PASS |
 | Chief question | Native `question` tool invoked; non-interactive run cancelled it as expected | PASS |
 | Chief response protocol | Installed agent, skill, and command define blockquote → inspect → intake, and that order is asserted; drift assertions proven by negative tests | PASS |
+| Chief shell access | Full shell grant installed (`shell: *` allow, `edit: *` deny); one live `git status --short` ran with no permission prompt; assertions proven by negative tests | PASS |
 | Memory CRUD | Add, search, forget round trip; UI returned HTTP 200 | PASS |
 | Playwright browser | Navigated to a data URL; found `PLAYWRIGHT_OK`; closed browser | PASS |
 | Context7 query | Connected, but query returned monthly quota exceeded | LIMITED |
@@ -57,7 +58,7 @@ Observed:
 - The Chief loaded the `as-chief` skill.
 - The Chief called `subagent` with `agent: research`.
 - Research initially hit a shell permission denial; its allowlist was extended for `opencode.cmd --version`, and a direct retry returned `opencode v2.5.1`.
-- The Chief stayed read-only.
+- The Chief stayed read-only (at the time of that run).
 
 ### Native question tool
 
@@ -77,7 +78,7 @@ The non-interactive harness cancelled the question, and the Chief's final text c
 
 ### Chief response protocol
 
-The protocol change touches `agents/chief.md`, `skills/as-chief/SKILL.md`, and `commands/as-chief.md`. Final install:
+The protocol change touches `agents/chief.md`, `skills/as-chief/SKILL.md`, and `commands/as-chief.md`. Install for this round:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -SkipExternalSkills
@@ -99,7 +100,7 @@ FAIL_COUNT=0
 EXITCODE=0
 ```
 
-The offline slice (`-SkipRuntime`) was 82 PASS / 0 FAIL. Runtime was 13 assertions, all passing: 8/8 agents discovered, `free model probe returned PROBE_OK`, Context7 connected, Playwright connected, both plugins listed.
+The offline slice (`-SkipRuntime`) was 82 PASS / 0 FAIL. Runtime was 13 assertions, all passing: 8/8 agents discovered, `free model probe returned PROBE_OK`, Context7 connected, Playwright connected, both plugins listed. This run predates the `Chief shell access` group; the current full run is 100 PASS / 0 FAIL.
 
 The `Chief response protocol` group has 21 assertions. Per file (`agents\chief.md` and `skills\as-chief\SKILL.md`): two clarification labels, three exact intake bullets (`- **Context and conflicts** —`, `- **Risks** —`, `- **Alternatives** —`), a structural heading, and a skeleton-order check. For `commands\as-chief.md`: two labels, three section names, the inspection step, and an order check.
 
@@ -128,6 +129,56 @@ D: commands\as-chief.md, clarification label removed (P2 regression)
 SHA256 parity: repository and installed copies match for all three protocol files. Repo state at final verification: seven modified files (`README.md`, `agents/chief.md`, `commands/as-chief.md`, `docs/architecture.md`, `docs/validation.md`, `scripts/verify.ps1`, `skills/as-chief/SKILL.md`) and no untracked files.
 
 Encoding note: Windows PowerShell 5.1 `Get-Content -Raw` without `-Encoding UTF8` misdecodes the em dash. The check group reads with `-Encoding UTF8` and builds U+2014 via `[string][char]0x2014`, so `verify.ps1` itself stays ASCII-only.
+
+### Chief shell access
+
+The owner explicitly chose full shell access with no permission prompts. Installed `agents\chief.md` now has `edit: *` → `deny` and `shell: *` → `allow`; the previous narrow git allowlist and shell deny are gone. Installed with:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -SkipExternalSkills
+```
+
+Backup taken before install: `C:\Users\bayus\.config\opencode-backups\pre-chief-20261215-135546`. The installer's offline verify returned:
+
+```text
+OFFLINE_PASS=87
+OFFLINE_FAIL=0
+exit 0
+```
+
+The full check (offline 87, runtime 13) passed:
+
+```text
+PASS_COUNT=100
+FAIL_COUNT=0
+EXITCODE=0
+```
+
+The `Chief response protocol` group remains at 21 assertions. The new `Chief shell access` group has 5: shell on resource `*` with effect `allow`; exactly one shell rule; no shell rule with effect `deny` or `ask`; edit on `*` denied; exactly one edit rule.
+
+Behavioral check:
+
+```powershell
+opencode.cmd run --agent chief --archived "Use your shell tool to run exactly: git status --short. Paste the raw output. Do not delegate."
+```
+
+Exit 0. The reply showed the tool echo and the raw output with five modified files, including ` M agents/chief.md`; there was no permission prompt, denial, or delegation. A direct `git status --short` run matched exactly. Note: bare `opencode` resolved to the npm `.ps1` shim and was blocked by PowerShell ExecutionPolicy; automation must use `opencode.cmd`.
+
+Negative tests on fresh temp copies with `-SkipRuntime`, deleted afterwards:
+
+```text
+A: agents\chief.md, shell allow changed to deny
+   -> 2 FAIL: shell allow assertion + no deny/ask assertion
+   -> exit 1
+
+B: agents\chief.md, edit deny rule removed
+   -> 2 FAIL: edit denied + exactly-one-edit
+   -> exit 1
+```
+
+The grant is a deliberate trade-off. Permission rules are ordered and the last match wins, and agent rules come after global rules, so the Chief's `shell: *` allow overrides the global `ask` rules for `git push`, `git reset --hard`, `git clean`, `rm -rf`, and recursive `Remove-Item`; those asks do not protect Chief shell commands. `edit: deny` blocks only the edit/write/patch tools, and shell can still write files. The prompt forbids shell writes to repository source files and requires explicit user approval before commit, push, deploy, deletion, credential rotation, or infrastructure changes, but that is behavioral, not enforced.
+
+SHA256 parity: repository and installed copies match for chief, skill, and command. Repo state at verification: five modified files (`README.md`, `agents/chief.md`, `docs/architecture.md`, `scripts/verify.ps1`, `skills/as-chief/SKILL.md`), no untracked files; this validation edit makes it six.
 
 ### Memory
 
@@ -193,6 +244,10 @@ The repo's default memory file uses the working local model and q8 dtype. A plug
 - **Interactive question UI:** the native tool call is verified; the TUI answer flow was not automated.
 - **Protocol adherence:** the model's application of the blockquote and intake sections in live responses was not exercised. Only the installed artifacts and the command/skill text were verified structurally.
 - **Protocol drift checks:** ordering is now enforced inside the fenced response skeleton and the command text; prose outside the skeleton, section ordering elsewhere, and semantic equivalence are not asserted.
+- **Shell adherence:** the allow rule grants shell use, not correct use. Only one benign read-only `git status --short` was exercised; non-zero exits, working-directory behavior, and long-running commands were not.
+- **Shell prompt rules:** the no-bypass and approval rules for shell writes, commits, pushes, deploys, deletions, credentials, and infrastructure are behavioral and unenforceable.
+- **Destructive-command asks:** the Chief's `shell: *` allow overrides the global `ask` rules, so those asks do not protect Chief shell commands. This is an accepted owner risk, not a safety guarantee.
+- **Injection and exfiltration:** the Chief reads repository content and web output, so an untrusted file or page could prompt-inject it into destructive or exfiltrating shell commands. The prompt rules are the only barrier; the previous `shell` deny and narrow git allowlist blunted this class of attack.
 - **DCP:** loaded and configured, but a long-session pruning stress test was not performed.
 - **Statusline plugin:** evaluated and removed. It is TUI-only and could not be validated non-interactively; keeping it would add risk without being required.
 - **Paid models:** unavailable until credit is added; the router is free-only.

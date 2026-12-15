@@ -86,7 +86,9 @@ No redundant `security`, `ui-ux`, or `devops` agents. Security and performance a
 8. Runs a test/review/fix loop for code changes.
 9. Produces a final report with evidence and remaining risks.
 
-The Chief is read-only by design. It cannot edit files; it must delegate implementation to Coding and verification to Testing/Reviewer.
+The Chief does not edit files directly: `edit` is denied, so implementation goes to Coding and verification to Testing/Reviewer. It does have full shell access by explicit owner choice, including install, commit, and push, with no permission prompts.
+
+That is a deliberate trade-off, not a safety guarantee. Permission rules are ordered and the last match wins; agent rules come after global rules, so the Chief's `shell: *` allow overrides the global `ask` rules for `git push`, `git reset --hard`, `git clean`, `rm -rf`, and recursive `Remove-Item`. Those asks do not protect Chief shell commands. The prompt forbids shell redirection, `Set-Content`, heredocs, or one-liners to modify repository source files, and requires explicit user approval before commit, push, deploy, data deletion, credential rotation, or infrastructure changes. Both are behavioral rules, not enforced permissions. Because the Chief reads repository content and web output (`read`, `webfetch`, `websearch`), an untrusted file or page could prompt-inject it into destructive or exfiltrating shell commands; the prompt rules are the only barrier.
 
 ## What is installed
 

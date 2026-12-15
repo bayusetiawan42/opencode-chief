@@ -145,6 +145,35 @@ else {
     Write-Fail "commands\as-chief.md is missing; cannot verify the clarification blockquote instruction"
 }
 
+Write-Host ""
+Write-Host "Chief shell access" -ForegroundColor Cyan
+
+$shellAgentPath = Join-Path $ConfigDir "agents\chief.md"
+if (Test-Path -LiteralPath $shellAgentPath) {
+    $shellAgentRaw = Get-Content -Raw -LiteralPath $shellAgentPath -Encoding UTF8
+
+    # The shell grant must be the YAML list triple in order: action, resource, effect.
+    $shellAllowPattern = '(?m)^\s*- action: shell\s*\r?\n\s*resource:\s*"\*"\s*\r?\n\s*effect:\s*allow\s*$'
+    Test-Check ($shellAgentRaw -cmatch $shellAllowPattern) "agents\chief.md grants shell on resource '*' with effect allow"
+
+    # Exactly one shell rule, so no narrower deny/ask shell rule can coexist with it.
+    $shellRuleCount = ([regex]::Matches($shellAgentRaw, '(?m)^\s*- action: shell\s*$')).Count
+    Test-Check ($shellRuleCount -eq 1) "agents\chief.md has exactly one shell rule (found $shellRuleCount)"
+
+    # Belt and braces: no shell rule may resolve to deny or ask.
+    $shellDenyOrAsk = $shellAgentRaw -match '(?m)^\s*- action: shell\s*\r?\n(?:\s*resource:[^\r\n]*\r?\n)?\s*effect:\s*(deny|ask)\s*$'
+    Test-Check (-not $shellDenyOrAsk) "agents\chief.md has no shell rule with effect deny or ask"
+
+    # Edit stays denied, and it is the only edit rule.
+    $editDenyPattern = '(?m)^\s*- action: edit\s*\r?\n\s*resource:\s*"\*"\s*\r?\n\s*effect:\s*deny\s*$'
+    Test-Check ($shellAgentRaw -cmatch $editDenyPattern) "agents\chief.md keeps edit on resource '*' denied"
+    $editRuleCount = ([regex]::Matches($shellAgentRaw, '(?m)^\s*- action: edit\s*$')).Count
+    Test-Check ($editRuleCount -eq 1) "agents\chief.md has exactly one edit rule (found $editRuleCount)"
+}
+else {
+    Write-Fail "agents\chief.md is missing; cannot verify shell access"
+}
+
 $configPath = Join-Path $ConfigDir "opencode.json"
 if (Test-Path -LiteralPath $configPath) {
     try {
@@ -160,7 +189,7 @@ if (Test-Path -LiteralPath $configPath) {
         Test-Check (($config.mcp.servers.context7.url -eq "https://mcp.context7.com/mcp")) "Context7 URL is correct"
         Test-Check (($config.mcp.servers.playwright.command -join " ") -match "@playwright/mcp") "Playwright MCP package is pinned"
         $permissions = $config.permissions | ForEach-Object { "$($_.action) $($_.resource) $($_.effect)" }
-        Test-Check (($permissions -join "`n") -match "git push \* ask") "git push requires approval"
+        Test-Check (($permissions -join "`n") -match "git push \* ask") "opencode.json marks git push ask (global; Chief shell allow overrides for this agent)"
     }
     catch {
         Write-Fail "opencode.json failed to parse: $($_.Exception.Message)"

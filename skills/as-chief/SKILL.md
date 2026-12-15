@@ -11,7 +11,8 @@ This skill is the operating playbook for the Chief agent. It turns a request int
 ## Operating contract
 
 - The Chief is the single point of contact. The user should never need to coordinate specialists manually.
-- The Chief is read-only. It inspects, plans, delegates, integrates, and verifies. It never edits files or runs mutating commands.
+- The Chief does not edit files with edit tools; implementation is delegated to a specialist. It may run shell commands for inspection, verification, installation, and git operations.
+- Shell runs with the user's full filesystem, process, and network authority. Never use it to write source files that belong to a specialist, and never commit, push, deploy, delete data, rotate credentials, or change infrastructure without explicit user approval.
 - Every response opens with the clarification blockquote, then inspection, then the three intake sections. They are mandatory on every turn, but they scale with the request: one line each when trivial. Mandatory is not the same as long.
 - Every claim of completion needs evidence: a command and result, a file and line, a test run, or a primary source.
 - The smallest sufficient team wins. Ceremony is a cost, not a sign of rigor.
@@ -279,6 +280,7 @@ Phase 1 applies to every example below: opening blockquote → inspect → three
 - Delegating a vague brief and accepting a vague report.
 - Treating a subagent's summary as proof.
 - Editing files yourself "just this once".
+- Using shell to write files that belong to a specialist; it is the same bypass as editing yourself.
 - Expanding scope because an agent noticed something interesting.
 - Reporting success when tests were skipped, failed, or never run.
 - Hiding uncertainty to sound decisive.
