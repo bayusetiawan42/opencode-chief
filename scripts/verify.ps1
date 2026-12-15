@@ -24,6 +24,25 @@ function Test-Check {
     if ($Condition) { Write-Pass $Message } else { Write-Fail $Message }
 }
 
+# Checks that the fenced response skeleton orders its anchors as
+# label < inspection marker < first intake bullet. The skeleton is the
+# normative shape, so the comparison is scoped to the fence containing the
+# marker; the prose intake list earlier in the file legitimately precedes it.
+function Test-SkeletonOrder {
+    param([string]$Raw, [string]$Label, [string]$Marker, [string]$Bullet)
+    $absoluteMarker = $Raw.IndexOf($Marker)
+    if ($absoluteMarker -lt 0) { return $false }
+    $fenceStart = $Raw.LastIndexOf('```', $absoluteMarker)
+    $fenceEnd = $Raw.IndexOf('```', $absoluteMarker)
+    if ($fenceStart -lt 0 -or $fenceEnd -lt 0 -or $fenceEnd -le $fenceStart) { return $false }
+    $skeleton = $Raw.Substring($fenceStart, $fenceEnd - $fenceStart)
+    $labelIndex = $skeleton.IndexOf($Label)
+    $markerIndex = $skeleton.IndexOf($Marker)
+    $bulletIndex = $skeleton.IndexOf($Bullet)
+    if ($labelIndex -lt 0 -or $markerIndex -lt 0 -or $bulletIndex -lt 0) { return $false }
+    return ($labelIndex -lt $markerIndex -and $markerIndex -lt $bulletIndex)
+}
+
 function Get-OpencodeCommand {
     $command = Get-Command opencode.cmd -ErrorAction SilentlyContinue
     if ($null -eq $command) {
@@ -53,6 +72,78 @@ foreach ($agent in $expectedAgents) {
 
 Test-Check (Test-Path -LiteralPath (Join-Path $ConfigDir "commands\as-chief.md")) "command as-chief.md exists"
 Test-Check (Test-Path -LiteralPath (Join-Path $ConfigDir "skills\as-chief\SKILL.md")) "skill as-chief exists"
+
+Write-Host ""
+Write-Host "Chief response protocol" -ForegroundColor Cyan
+
+# The protocol files are UTF-8 without a BOM. Windows PowerShell 5.1 decodes
+# Get-Content -Raw as ANSI by default, which mangles the U+2014 em dash into
+# mojibake, so read them explicitly as UTF-8. The em dash itself is built from
+# its codepoint to keep this script ASCII-only and safe under 5.1 and 7.x.
+$emDash = [string][char]0x2014
+$clarificationLabels = @(
+    "I clarified your request as",
+    "Saya klarifikasi permintaan Anda sebagai"
+)
+$intakeBullets = @(
+    ("- **Context and conflicts** " + $emDash),
+    ("- **Risks** " + $emDash),
+    ("- **Alternatives** " + $emDash)
+)
+$inspectionMarker = "<inspect the workspace now"
+$skeletonIntakeBullet = "**Context and conflicts** " + $emDash
+$englishLabel = $clarificationLabels[0]
+
+$chiefAgentPath = Join-Path $ConfigDir "agents\chief.md"
+if (Test-Path -LiteralPath $chiefAgentPath) {
+    $chiefAgentRaw = Get-Content -Raw -LiteralPath $chiefAgentPath -Encoding UTF8
+    foreach ($label in $clarificationLabels) {
+        Test-Check ($chiefAgentRaw.Contains($label)) "agents\chief.md contains clarification label '$label'"
+    }
+    foreach ($bullet in $intakeBullets) {
+        Test-Check ($chiefAgentRaw.Contains($bullet)) "agents\chief.md contains intake bullet '$bullet'"
+    }
+    Test-Check ($chiefAgentRaw.Contains("## Response protocol")) "agents\chief.md contains the '## Response protocol' heading"
+    Test-Check (Test-SkeletonOrder -Raw $chiefAgentRaw -Label $englishLabel -Marker $inspectionMarker -Bullet $skeletonIntakeBullet) "agents\chief.md orders label < '<inspect the workspace now' < intake bullet in the response skeleton"
+}
+else {
+    Write-Fail "agents\chief.md is missing; cannot verify the response protocol"
+}
+
+$chiefSkillPath = Join-Path $ConfigDir "skills\as-chief\SKILL.md"
+if (Test-Path -LiteralPath $chiefSkillPath) {
+    $chiefSkillRaw = Get-Content -Raw -LiteralPath $chiefSkillPath -Encoding UTF8
+    foreach ($label in $clarificationLabels) {
+        Test-Check ($chiefSkillRaw.Contains($label)) "skills\as-chief\SKILL.md contains clarification label '$label'"
+    }
+    foreach ($bullet in $intakeBullets) {
+        Test-Check ($chiefSkillRaw.Contains($bullet)) "skills\as-chief\SKILL.md contains intake bullet '$bullet'"
+    }
+    Test-Check ($chiefSkillRaw.Contains("## Phase 1 " + $emDash + " Clarify intent, then establish ground truth")) "skills\as-chief\SKILL.md contains the '## Phase 1' intake heading"
+    Test-Check (Test-SkeletonOrder -Raw $chiefSkillRaw -Label $englishLabel -Marker $inspectionMarker -Bullet $skeletonIntakeBullet) "skills\as-chief\SKILL.md orders label < '<inspect the workspace now' < intake bullet in the response skeleton"
+}
+else {
+    Write-Fail "skills\as-chief\SKILL.md is missing; cannot verify the response protocol"
+}
+
+$chiefCommandPath = Join-Path $ConfigDir "commands\as-chief.md"
+if (Test-Path -LiteralPath $chiefCommandPath) {
+    $chiefCommandRaw = Get-Content -Raw -LiteralPath $chiefCommandPath -Encoding UTF8
+    foreach ($label in $clarificationLabels) {
+        Test-Check ($chiefCommandRaw.Contains($label)) "commands\as-chief.md contains clarification label '$label'"
+    }
+    foreach ($section in @("Context and conflicts", "Risks", "Alternatives")) {
+        Test-Check ($chiefCommandRaw.Contains($section)) "commands\as-chief.md names intake section '$section'"
+    }
+    Test-Check ($chiefCommandRaw.Contains("Inspect the workspace")) "commands\as-chief.md contains the inspection step"
+    $commandBlockquoteIndex = $chiefCommandRaw.IndexOf("clarification blockquote")
+    $commandInspectIndex = $chiefCommandRaw.IndexOf("Inspect the workspace")
+    $commandIntakeIndex = $chiefCommandRaw.IndexOf("three intake sections")
+    Test-Check ($commandBlockquoteIndex -ge 0 -and $commandInspectIndex -gt $commandBlockquoteIndex -and $commandIntakeIndex -gt $commandInspectIndex) "commands\as-chief.md orders blockquote < inspection < three intake sections"
+}
+else {
+    Write-Fail "commands\as-chief.md is missing; cannot verify the clarification blockquote instruction"
+}
 
 $configPath = Join-Path $ConfigDir "opencode.json"
 if (Test-Path -LiteralPath $configPath) {

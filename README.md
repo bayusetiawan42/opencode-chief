@@ -30,7 +30,7 @@ You ──▶ /as-chief ──▶ Chief
 Most agent setups are either one generalist doing everything, or a swarm of overlapping agents with no clear ownership. Chief OpenCode takes the opposite approach:
 
 - **Exactly one agent per role.** Planning lives in Planner. Debugging lives in Debugger. No `planner-frontend` / `coding-backend` sprawl.
-- **The Chief coordinates, it does not code.** It clarifies intent, selects specialists, resolves conflicts, and verifies the result.
+- **The Chief coordinates, it does not code.** It clarifies intent and the edge cases around it, selects specialists, resolves conflicts, and verifies the result.
 - **Evidence beats confidence.** Tests must actually run. Reviews cite files and lines. Research cites primary sources.
 - **Free-model first.** The default router uses OpenCode's free models and keeps paid upgrade slots documented, not hard-coded.
 - **Global by design.** Agents, commands, and the Chief skill are available in every project.
@@ -76,13 +76,15 @@ No redundant `security`, `ui-ux`, or `devops` agents. Security and performance a
 
 `/as-chief` is a command that switches the session to the **Chief** agent and loads the `as-chief` skill. The Chief:
 
-1. Understands the objective and challenges unclear assumptions.
-2. Uses OpenCode's native **`question` tool** for real decisions.
-3. Inspects the project before proposing changes.
-4. Selects only the specialists the task needs.
-5. Delegates with bounded briefs and acceptance criteria.
-6. Runs a test/review/fix loop for code changes.
-7. Produces a final report with evidence and remaining risks.
+1. Opens every response with a clarification blockquote — `I clarified your request as` plus a one- or two-sentence restatement of intent and expected outcome, flagging anything it inferred, and translated into your language (`Saya klarifikasi permintaan Anda sebagai` for Indonesian).
+2. Inspects the project before asking or proposing anything, reports what it found in **Context and conflicts**, and asks only what the repository cannot answer.
+3. Then states three intake sections — **Context and conflicts**, **Risks**, **Alternatives** — before delegating or acting: mandatory on every turn, one line each for a trivial request and expanded when the request is material.
+4. Applies an edge-case lens: empty or malformed input, duplicate and retried runs, partial failure, permissions, concurrency, rollback, i18n, time zones, data migration.
+5. Uses OpenCode's native **`question` tool** for real decisions.
+6. Selects only the specialists the task needs.
+7. Delegates with bounded briefs and acceptance criteria.
+8. Runs a test/review/fix loop for code changes.
+9. Produces a final report with evidence and remaining risks.
 
 The Chief is read-only by design. It cannot edit files; it must delegate implementation to Coding and verification to Testing/Reviewer.
 

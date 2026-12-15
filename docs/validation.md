@@ -1,6 +1,6 @@
 # Validation
 
-Validation performed on Windows on 2026-12-14/15 with OpenCode 2.5.1, Node.js 26.12.1, git 2.56.1, and GitHub CLI 2.106.1.
+Validation performed on Windows on 2026-12-14/15 with OpenCode 2.5.1, Node.js 26.12.1, git 2.56.1, and GitHub CLI 2.106.1. The Chief response protocol change was installed and revalidated on 2026-12-15; evidence is in the Chief response protocol subsection below.
 
 Overall result: **pass**, with the limitations listed below.
 
@@ -19,6 +19,7 @@ Overall result: **pass**, with the limitations listed below.
 | Paid models | Probes returned HTTP 402 (empty balance) | EXPECTED |
 | Chief delegation | `/as-chief` launched a Research subagent; Research returned `opencode v2.5.1` | PASS |
 | Chief question | Native `question` tool invoked; non-interactive run cancelled it as expected | PASS |
+| Chief response protocol | Installed agent, skill, and command define blockquote → inspect → intake, and that order is asserted; drift assertions proven by negative tests | PASS |
 | Memory CRUD | Add, search, forget round trip; UI returned HTTP 200 | PASS |
 | Playwright browser | Navigated to a data URL; found `PLAYWRIGHT_OK`; closed browser | PASS |
 | Context7 query | Connected, but query returned monthly quota exceeded | LIMITED |
@@ -73,6 +74,60 @@ Observed JSON event:
 ```
 
 The non-interactive harness cancelled the question, and the Chief's final text correctly reported that the question tool was invoked but cancelled. This proves the native mechanism is wired; interactive TUI behavior still needs a human click-through.
+
+### Chief response protocol
+
+The protocol change touches `agents/chief.md`, `skills/as-chief/SKILL.md`, and `commands/as-chief.md`. Final install:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -SkipExternalSkills
+```
+
+Backup taken before install: `C:\Users\bayus\.config\opencode-backups\pre-chief-20261215-122904`. The installer's offline verify returned:
+
+```text
+OFFLINE_PASS=82
+OFFLINE_FAIL=0
+exit 0
+```
+
+After tightening `scripts/verify.ps1` for the ordering fix, the full check passed:
+
+```text
+PASS_COUNT=95
+FAIL_COUNT=0
+EXITCODE=0
+```
+
+The offline slice (`-SkipRuntime`) was 82 PASS / 0 FAIL. Runtime was 13 assertions, all passing: 8/8 agents discovered, `free model probe returned PROBE_OK`, Context7 connected, Playwright connected, both plugins listed.
+
+The `Chief response protocol` group has 21 assertions. Per file (`agents\chief.md` and `skills\as-chief\SKILL.md`): two clarification labels, three exact intake bullets (`- **Context and conflicts** —`, `- **Risks** —`, `- **Alternatives** —`), a structural heading, and a skeleton-order check. For `commands\as-chief.md`: two labels, three section names, the inspection step, and an order check.
+
+The ordering assertions were added because an independent review found a P1 contradiction: the prose ordered blockquote, inspection, then intake, while the response skeleton and the command did not. Inside the fenced response skeleton, the label must precede the marker `<inspect the workspace now`, which must precede `**Context and conflicts** —` (em dash U+2014). The command must order `clarification blockquote`, then `Inspect the workspace`, then `three intake sections`.
+
+Negative tests, each on a fresh temp copy with `-SkipRuntime`; the temp copy was deleted afterwards:
+
+```text
+A: agents\chief.md, English label removed
+   -> 2 FAIL: label check + ordering check (the order check anchors on the same label)
+   -> exit 1
+
+B: skills\as-chief\SKILL.md, "- **Risks** —" removed
+   -> 1 FAIL
+   -> exit 1
+
+C: agents\chief.md, inspection marker removed (P1 regression)
+   -> 1 FAIL: ordering check
+   -> exit 1
+
+D: commands\as-chief.md, clarification label removed (P2 regression)
+   -> 1 FAIL: command label check
+   -> exit 1
+```
+
+SHA256 parity: repository and installed copies match for all three protocol files. Repo state at final verification: seven modified files (`README.md`, `agents/chief.md`, `commands/as-chief.md`, `docs/architecture.md`, `docs/validation.md`, `scripts/verify.ps1`, `skills/as-chief/SKILL.md`) and no untracked files.
+
+Encoding note: Windows PowerShell 5.1 `Get-Content -Raw` without `-Encoding UTF8` misdecodes the em dash. The check group reads with `-Encoding UTF8` and builds U+2014 via `[string][char]0x2014`, so `verify.ps1` itself stays ASCII-only.
 
 ### Memory
 
@@ -136,11 +191,14 @@ The repo's default memory file uses the working local model and q8 dtype. A plug
 - **Context7 quota:** connected but not query-capable until a key is added or quota resets.
 - **Auto-capture:** enabled with a 120-second idle delay and the free DeepSeek Flash model, but the end-to-end capture was not awaited during validation. The manual CRUD path is verified.
 - **Interactive question UI:** the native tool call is verified; the TUI answer flow was not automated.
+- **Protocol adherence:** the model's application of the blockquote and intake sections in live responses was not exercised. Only the installed artifacts and the command/skill text were verified structurally.
+- **Protocol drift checks:** ordering is now enforced inside the fenced response skeleton and the command text; prose outside the skeleton, section ordering elsewhere, and semantic equivalence are not asserted.
 - **DCP:** loaded and configured, but a long-session pruning stress test was not performed.
 - **Statusline plugin:** evaluated and removed. It is TUI-only and could not be validated non-interactively; keeping it would add risk without being required.
 - **Paid models:** unavailable until credit is added; the router is free-only.
 - **Single memory owner:** on Windows, only one OpenCode session should use the memory database at a time.
 - **Plugin cache patch:** machine-local and not portable; see the compatibility section.
+- **Runtime checks:** agent discovery, the model probe, MCP connections, and plugin listing depend on this machine's OpenCode install, network, and quota; they are not hermetic.
 
 ## Reproduce
 

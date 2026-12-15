@@ -51,15 +51,17 @@ The Chief is **read-only by design**:
 
 The Chief must:
 
-1. Restate the objective and surface assumptions.
-2. Use OpenCode's native `question` tool for decisions that materially change the outcome.
-3. Inspect the repository before proposing changes.
-4. Select only the specialists the task needs.
-5. Send bounded briefs with context, constraints, and acceptance criteria.
-6. Require tests and review for code changes.
-7. Report evidence, files changed, and remaining risks.
+1. Open every response with a clarification blockquote — `I clarified your request as` plus a one- or two-sentence restatement, with the label translated when the user writes another language (`Saya klarifikasi permintaan Anda sebagai`).
+2. Inspect the repository before asking or proposing anything, and report the findings in **Context and conflicts**; ask only what the repository cannot answer.
+3. Then state three intake sections — **Context and conflicts**, **Risks**, **Alternatives** — before any plan, delegation, or mutating decision. They are mandatory on every turn but proportional in detail: one line each when the request is trivial, expanded when it is material.
+4. Apply an edge-case lens — empty or malformed input, duplicate and retried runs, partial failure, permissions, concurrency, rollback, i18n, time zones, data migration — and surface the cases that fit the request.
+5. Use OpenCode's native `question` tool for decisions that materially change the outcome.
+6. Select only the specialists the task needs.
+7. Send bounded briefs with context, constraints, and acceptance criteria.
+8. Require tests and review for code changes.
+9. Report evidence, files changed, and remaining risks.
 
-The `as-chief` skill contains the detailed playbook: intake, question protocol, routing matrix, delegation brief template, parallelization rules, verification loop, and report format.
+The `as-chief` skill owns the response template — the opening blockquote, the three intake sections, and the response skeleton — plus the detailed playbook: question protocol, routing matrix, delegation brief template, parallelization rules, verification loop, and report format. The agent prompt (`agents/chief.md`) carries the same contract as a fallback when the skill cannot be loaded.
 
 ## `/as-chief`
 
