@@ -150,6 +150,7 @@ To use paid models later, edit the `model:` line in the relevant agent file. See
 
 ```text
 opencode-chief/
+├── INSTALL.md              # agent-executable installation guide
 ├── agents/                 # source of truth for every global agent
 ├── commands/as-chief.md
 ├── skills/as-chief/
