@@ -1,0 +1,28 @@
+# Secrets and machine-local state
+service.json
+auth.json
+*.key
+*.pem
+.env
+.env.*
+!.env.example
+opencode.db
+opencode.db-*
+opencode-mem-db.key
+
+# Runtime data
+node_modules/
+.opencode-mem/
+.playwright/
+.playwright-mcp/
+.pw-browsers/
+logs/
+*.log
+*.tmp
+*.bak
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

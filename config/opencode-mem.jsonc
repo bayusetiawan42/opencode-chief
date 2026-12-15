@@ -1,0 +1,69 @@
+{
+  // Chief OpenCode memory configuration (opencode-mem 3.1.0).
+  // Local Turso vector store; embeddings run locally; the web UI is loopback-only.
+  "storagePath": "~/.opencode-mem/data",
+  "memoryBackend": "database",
+
+  // Local embeddings. First use downloads the model into storagePath/.cache.
+  "embeddingModel": "Xenova/all-MiniLM-L6-v2",
+  "embeddingDtype": "q8",
+  "embeddingUseTaskPrefixes": false,
+  "embeddingIdleTimeoutMs": 600000,
+
+  "similarityThreshold": 0.6,
+  "maxMemories": 10,
+  "injectProfile": true,
+
+  // Automatic capture uses the free DeepSeek Flash model through OpenCode.
+  "autoCaptureEnabled": true,
+  "autoCaptureIdleDelayMs": 120000,
+  "autoCaptureIdleResetOnPrompt": true,
+  "autoCaptureMaxContextBytes": 131072,
+  "autoCaptureLanguage": "auto",
+  "autoCaptureProviderOrder": "opencode-first",
+  "opencodeProvider": "opencode",
+  "opencodeModel": "deepseek-v4.1-flash-free",
+  "updateOnCaptureEnabled": true,
+  "updateOnCaptureSimilarityThreshold": 0.75,
+  "updateOnCaptureMaxCandidates": 5,
+
+  "memory": {
+    "defaultScope": "project"
+  },
+  "chatMessage": {
+    "enabled": true,
+    "maxMemories": 3,
+    "excludeCurrentSession": true,
+    "recall": "relevant",
+    "recallScope": "default",
+    "filterInjectedPrompts": true,
+    "captureChildSessions": false
+  },
+  "compaction": {
+    "enabled": true,
+    "memoryLimit": 10
+  },
+
+  // Keep the UI on loopback. Do not bind this to 0.0.0.0 without HTTP auth.
+  "webServerEnabled": true,
+  "webServerPort": 4747,
+  "webServerHost": "127.0.0.1",
+
+  "autoCleanupEnabled": true,
+  "autoCleanupRetentionDays": 90,
+  "deduplicationEnabled": true,
+  "deduplicationSimilarityThreshold": 0.9,
+  "userProfileAnalysisInterval": 10,
+  "userProfileInjectPreferences": 5,
+  "userProfileInjectPatterns": 5,
+  "userProfileInjectWorkflows": 3,
+
+  "databaseEncryptionEnabled": false,
+  "autoUpdate": false,
+  "tursoAutoHeal": true,
+  "tursoMultiprocessWal": false,
+
+  "showAutoCaptureToasts": true,
+  "showUserProfileToasts": true,
+  "showErrorToasts": true
+}

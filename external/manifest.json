@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "generated": "2026-12-14",
+  "installRoot": "skills/external",
+  "repositories": [
+    {
+      "id": "superpowers",
+      "name": "Superpowers",
+      "url": "https://github.com/obra/superpowers",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "license": "MIT",
+      "licenseFile": "external/licenses/superpowers-LICENSE.txt",
+      "skills": [
+        {
+          "id": "brainstorming",
+          "purpose": "Structured ideation before committing to a design"
+        },
+        {
+          "id": "writing-plans",
+          "purpose": "Turn a design into an executable implementation plan"
+        },
+        {
+          "id": "executing-plans",
+          "purpose": "Work through a plan in small verified batches"
+        },
+        {
+          "id": "systematic-debugging",
+          "purpose": "Evidence-first root-cause investigation"
+        },
+        {
+          "id": "test-driven-development",
+          "purpose": "Red-green-refactor implementation discipline"
+        },
+        {
+          "id": "requesting-code-review",
+          "purpose": "Prepare a change for independent review"
+        },
+        {
+          "id": "verification-before-completion",
+          "purpose": "Prove a task is done before claiming completion"
+        },
+        {
+          "id": "using-git-worktrees",
+          "purpose": "Isolate parallel work in git worktrees"
+        }
+      ]
+    },
+    {
+      "id": "anthropic-skills",
+      "name": "Anthropic Skills",
+      "url": "https://github.com/anthropics/skills",
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "license": "Apache-2.0",
+      "licenseFile": "external/licenses/anthropic-LICENSE.txt",
+      "skills": [
+        {
+          "id": "frontend-design",
+          "purpose": "Distinctive, production-grade frontend design"
+        },
+        {
+          "id": "webapp-testing",
+          "purpose": "Browser-based verification of web applications"
+        },
+        {
+          "id": "mcp-builder",
+          "purpose": "Build and evaluate Model Context Protocol servers"
+        },
+        {
+          "id": "skill-creator",
+          "purpose": "Author and refine reusable agent skills"
+        },
+        {
+          "id": "doc-coauthoring",
+          "purpose": "Collaborative long-form document drafting"
+        }
+      ]
+    }
+  ]
+}
