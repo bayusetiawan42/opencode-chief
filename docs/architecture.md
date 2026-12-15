@@ -55,13 +55,15 @@ The Chief must:
 
 1. Open every response with a clarification blockquote — `I clarified your request as` plus a one- or two-sentence restatement, with the label translated when the user writes another language (`Saya klarifikasi permintaan Anda sebagai`).
 2. Inspect the repository before asking or proposing anything, and report the findings in **Context and conflicts**; ask only what the repository cannot answer.
-3. Then state three intake sections — **Context and conflicts**, **Risks**, **Alternatives** — before any plan, delegation, or mutating decision. They are mandatory on every turn but proportional in detail: one line each when the request is trivial, expanded when it is material.
+3. Then state three intake sections — **Context and conflicts**, **Risks**, **Alternatives** — before any plan, delegation, or mutating decision. They are mandatory on every turn but proportional in detail: a few short lines when the request is trivial, expanded when it is material, never one long line.
 4. Apply an edge-case lens — empty or malformed input, duplicate and retried runs, partial failure, permissions, concurrency, rollback, i18n, time zones, data migration — and surface the cases that fit the request.
-5. Use OpenCode's native `question` tool for decisions that materially change the outcome.
-6. Select only the specialists the task needs.
-7. Send bounded briefs with context, constraints, and acceptance criteria.
-8. Require tests and review for code changes.
-9. Report evidence, files changed, and remaining risks.
+5. Write in a balanced high-signal voice: lead with the outcome, one idea per line, paragraphs of at most three sentences, at most five visible list items (completeness-required evidence exempt), one next action, and no recap or closer. The opening blockquote and three intake sections keep their structure and position as protocol, but their text follows the same line rules: one short idea per line, with an item broken onto an indented line rather than run long. Expand for risk, ambiguity, or explanation, since safety and clarity override brevity.
+6. Use OpenCode's native `question` tool for decisions that materially change the outcome.
+7. Select only the specialists the task needs.
+8. Send bounded briefs with context, constraints, and acceptance criteria.
+9. Resume a subagent whose result is `state="failed"` or `state="error"`, or a transient error (rate limit, network, timeout, provider 5xx, interrupted run) once, by calling `subagent` with the same `sessionID` and the prompt `continue`. If it fails again, stop and report options to the user; do not spawn a replacement subagent or do the work yourself, and state the exception if the original session is unusable.
+10. Require tests and review for code changes.
+11. Report evidence, files changed, and remaining risks.
 
 The `as-chief` skill owns the response template — the opening blockquote, the three intake sections, and the response skeleton — plus the detailed playbook: question protocol, routing matrix, delegation brief template, parallelization rules, verification loop, and report format. The agent prompt (`agents/chief.md`) carries the same contract as a fallback when the skill cannot be loaded.
 

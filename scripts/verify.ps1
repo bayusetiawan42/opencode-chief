@@ -174,6 +174,55 @@ else {
     Write-Fail "agents\chief.md is missing; cannot verify shell access"
 }
 
+Write-Host ""
+Write-Host "Chief subagent recovery" -ForegroundColor Cyan
+
+# Anchors are deliberately narrow: they name the exact resume prompt, the retry
+# cap, and the no-replacement/no-self-work rule, while tolerating harmless
+# rewording around them (case, phrasing of the prohibition).
+$recoveryTargets = @("agents\chief.md", "skills\as-chief\SKILL.md")
+foreach ($recoveryRelative in $recoveryTargets) {
+    $recoveryPath = Join-Path $ConfigDir $recoveryRelative
+    if (-not (Test-Path -LiteralPath $recoveryPath)) {
+        Write-Fail "$recoveryRelative is missing; cannot verify the subagent recovery contract"
+        continue
+    }
+    $recoveryRaw = Get-Content -Raw -LiteralPath $recoveryPath -Encoding UTF8
+    Test-Check ($recoveryRaw.Contains('Send the exact prompt `continue` to the same `sessionID`')) "$recoveryRelative sends the exact prompt continue to the same sessionID"
+    Test-Check ($recoveryRaw -match ([regex]::Escape('one automatic `continue` per failed report'))) "$recoveryRelative caps recovery at one automatic continue per failed report"
+    Test-Check ($recoveryRaw -match '(?is)replacement subagent.{0,200}work yourself') "$recoveryRelative forbids a replacement subagent and doing the work yourself"
+    Test-Check ($recoveryRaw.Contains('state="failed"') -and $recoveryRaw.Contains('state="error"')) "$recoveryRelative treats both state=failed and state=error results as interrupted"
+}
+
+Write-Host ""
+Write-Host "Chief voice" -ForegroundColor Cyan
+
+$voiceTargets = @(
+    @{ File = "agents\chief.md"; Heading = "## Voice and formatting" },
+    @{ File = "skills\as-chief\SKILL.md"; Heading = "## Voice and readability" }
+)
+$voicePhrases = @(
+    "One idea per line",
+    "Cap visible lists at 5 items",
+    "Safety and clarity override brevity"
+)
+
+foreach ($voiceTarget in $voiceTargets) {
+    $voicePath = Join-Path $ConfigDir $voiceTarget.File
+    if (-not (Test-Path -LiteralPath $voicePath)) {
+        Write-Fail "$($voiceTarget.File) is missing; cannot verify the voice contract"
+        continue
+    }
+    $voiceRaw = Get-Content -Raw -LiteralPath $voicePath -Encoding UTF8
+    Test-Check ($voiceRaw.Contains($voiceTarget.Heading)) "$($voiceTarget.File) has the '$($voiceTarget.Heading)' section"
+    foreach ($voicePhrase in $voicePhrases) {
+        Test-Check ($voiceRaw.Contains($voicePhrase)) "$($voiceTarget.File) states '$voicePhrase'"
+    }
+    Test-Check ($voiceRaw.Contains('their text also follows these line rules')) "$($voiceTarget.File) keeps the protocol text under the line rules"
+    Test-Check ($voiceRaw.Contains('a single long line is not proportional detail')) "$($voiceTarget.File) rejects a single long line as proportional detail"
+    Test-Check (-not ($voiceRaw -match '(?i)one line (each|per)')) "$($voiceTarget.File) no longer says 'one line each' for the intake sections"
+}
+
 $configPath = Join-Path $ConfigDir "opencode.json"
 if (Test-Path -LiteralPath $configPath) {
     try {

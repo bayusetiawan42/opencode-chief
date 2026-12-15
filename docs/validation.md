@@ -1,6 +1,6 @@
 # Validation
 
-Validation performed on Windows on 2026-12-14/15 with OpenCode 2.5.1, Node.js 26.12.1, git 2.56.1, and GitHub CLI 2.106.1. The Chief response protocol change and the Chief's full shell access were installed and revalidated on 2026-12-15; evidence is in the Chief response protocol and Chief shell access subsections below.
+Validation performed on Windows on 2026-12-14/15 with OpenCode 2.5.1, Node.js 26.12.1, git 2.56.1, and GitHub CLI 2.106.1. The Chief response protocol change, the Chief's full shell access, the subagent recovery contract, and the Chief voice contract were installed and revalidated on 2026-12-15; evidence is in the Chief response protocol, Chief shell access, Subagent recovery, and Chief voice subsections below.
 
 Overall result: **pass**, with the limitations listed below.
 
@@ -21,6 +21,8 @@ Overall result: **pass**, with the limitations listed below.
 | Chief question | Native `question` tool invoked; non-interactive run cancelled it as expected | PASS |
 | Chief response protocol | Installed agent, skill, and command define blockquote → inspect → intake, and that order is asserted; drift assertions proven by negative tests | PASS |
 | Chief shell access | Full shell grant installed (`shell: *` allow, `edit: *` deny); one live `git status --short` ran with no permission prompt; assertions proven by negative tests | PASS |
+| Subagent recovery | Installed agent and skill carry the one-`continue` recovery contract for `state="failed"`/`state="error"`, checked by 8 assertions; one live quota-error resume completed, autonomous adherence not tested | PASS |
+| Chief voice | Installed agent and skill contain the 14-bullet voice contract with 14 anchor assertions, including that the intake sections follow the line rules and no file says "one line each"; rendered line length and readability not measured | PASS |
 | Memory CRUD | Add, search, forget round trip; UI returned HTTP 200 | PASS |
 | Playwright browser | Navigated to a data URL; found `PLAYWRIGHT_OK`; closed browser | PASS |
 | Context7 query | Connected, but query returned monthly quota exceeded | LIMITED |
@@ -100,7 +102,7 @@ FAIL_COUNT=0
 EXITCODE=0
 ```
 
-The offline slice (`-SkipRuntime`) was 82 PASS / 0 FAIL. Runtime was 13 assertions, all passing: 8/8 agents discovered, `free model probe returned PROBE_OK`, Context7 connected, Playwright connected, both plugins listed. This run predates the `Chief shell access` group; the current full run is 100 PASS / 0 FAIL.
+The offline slice (`-SkipRuntime`) was 82 PASS / 0 FAIL. Runtime was 13 assertions, all passing: 8/8 agents discovered, `free model probe returned PROBE_OK`, Context7 connected, Playwright connected, both plugins listed. This run predates the `Chief shell access`, `Subagent recovery`, and `Chief voice` groups; the current full run is 122 PASS / 0 FAIL.
 
 The `Chief response protocol` group has 21 assertions. Per file (`agents\chief.md` and `skills\as-chief\SKILL.md`): two clarification labels, three exact intake bullets (`- **Context and conflicts** —`, `- **Risks** —`, `- **Alternatives** —`), a structural heading, and a skeleton-order check. For `commands\as-chief.md`: two labels, three section names, the inspection step, and an order check.
 
@@ -154,7 +156,7 @@ FAIL_COUNT=0
 EXITCODE=0
 ```
 
-The `Chief response protocol` group remains at 21 assertions. The new `Chief shell access` group has 5: shell on resource `*` with effect `allow`; exactly one shell rule; no shell rule with effect `deny` or `ask`; edit on `*` denied; exactly one edit rule.
+The `Chief response protocol` group remains at 21 assertions. The new `Chief shell access` group has 5: shell on resource `*` with effect `allow`; exactly one shell rule; no shell rule with effect `deny` or `ask`; edit on `*` denied; exactly one edit rule. This run predates the `Subagent recovery` and `Chief voice` groups; the current full run is 122 PASS / 0 FAIL.
 
 Behavioral check:
 
@@ -179,6 +181,102 @@ B: agents\chief.md, edit deny rule removed
 The grant is a deliberate trade-off. Permission rules are ordered and the last match wins, and agent rules come after global rules, so the Chief's `shell: *` allow overrides the global `ask` rules for `git push`, `git reset --hard`, `git clean`, `rm -rf`, and recursive `Remove-Item`; those asks do not protect Chief shell commands. `edit: deny` blocks only the edit/write/patch tools, and shell can still write files. The prompt forbids shell writes to repository source files and requires explicit user approval before commit, push, deploy, deletion, credential rotation, or infrastructure changes, but that is behavioral, not enforced.
 
 SHA256 parity: repository and installed copies match for chief, skill, and command. Repo state at verification: five modified files (`README.md`, `agents/chief.md`, `docs/architecture.md`, `scripts/verify.ps1`, `skills/as-chief/SKILL.md`), no untracked files; this validation edit makes it six.
+
+### Subagent recovery
+
+Contract: a `<background-result kind="subagent">` with `state="failed"` or `state="error"`, or a transient error (rate limit or quota, network, timeout, provider 5xx, interrupted run) is treated as interrupted, not terminal. The Chief sends the exact prompt `continue` to the same `sessionID` once, inspects the result, and continues if it completes. If it fails again, it stops and reports options; it does not spawn a replacement or do the work itself. A new delegation is allowed only if the session is truly unusable, stated explicitly.
+
+Installed with:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -SkipExternalSkills
+```
+
+Backup taken before install: `C:\Users\bayus\.config\opencode-backups\pre-chief-20261215-144114`. The installer's offline verify returned:
+
+```text
+OFFLINE_PASS=95
+OFFLINE_FAIL=0
+exit 0
+```
+
+The full check (offline 95, runtime 13) passed:
+
+```text
+PASS_COUNT=108
+FAIL_COUNT=0
+EXITCODE=0
+```
+
+The `Subagent recovery` group has 8 assertions, 4 per file (`agents\chief.md` and `skills\as-chief\SKILL.md`): the exact `continue`/`sessionID` phrase; the one-automatic-continue cap; no replacement subagent and no self-work; and recognition of both `state="failed"` and `state="error"`. The protocol group remains at 21 and the shell group at 5. The recovery group adds 8 assertions to the previous 100, for 108 at that point; the `Chief voice` group adds 8 more, for 116 there; the intake-readability correction adds 6 more, for 122 current.
+
+Negative test: removing `state="error"` from a temp `agents\chief.md` produced exactly one failure:
+
+```text
+FAIL agents\chief.md treats both state=failed and state=error results as interrupted
+exit 1
+```
+
+`state="failed"` remained present in the temp copy, and the temp copy was deleted afterwards.
+
+Live incident: in this engagement the `testing` subagent ended with `state="error"` and the message "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models." The main session sent the prompt `continue` to the same `sessionID` as the original testing run, and the resumed run returned `state="completed"` with the full report. This proves the tool-level resume path works for a quota error and matches the intended workflow; it does not prove that an installed Chief will autonomously follow the prompt in every case.
+
+SHA256 parity: repository and installed copies match for agent, skill, and command. Repo state at verification: five modified files (`README.md`, `agents/chief.md`, `docs/architecture.md`, `scripts/verify.ps1`, `skills/as-chief/SKILL.md`), no untracked files; this validation edit makes it six.
+
+### Chief voice
+
+Contract: both installed files contain the same 14-bullet voice section. The opening blockquote and three intake sections stay first and keep their structure as protocol, but their text also follows the line rules: one short idea per line, with an item broken onto an indented line instead of one bullet running long. The rules cover outcome first, one idea per line, paragraphs of at most three sentences, heading/list/step/code formatting, a five-item visible-list cap, one next action with no recap or closer, tangent suppression, brief state restatement, concrete wins, matter-of-fact errors, no invented estimates, safety and clarity overriding brevity, every sentence adding information, and mirroring the user's language.
+
+Intake-readability correction: the earlier contract treated the blockquote and intake sections as exempt protocol, and the sections rendered as long single lines. The prompts now keep the protocol's position and structure but apply the line rules to its text, and the proportional-detail paragraph ends "Keep each section to a few short lines; a single long line is not proportional detail." Remaining "one line each" phrasings became "short separate lines" and "one short block each"; `Select-String` finds no "one line each" in either file. README items 3 and 5 and architecture items 3 and 5 now state that the protocol is not exempt.
+
+Installed with:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -SkipExternalSkills
+```
+
+Backup taken before install: `C:\Users\bayus\.config\opencode-backups\pre-chief-20261215-151737`. The installer's offline verify returned:
+
+```text
+OFFLINE_PASS=109
+OFFLINE_FAIL=0
+exit 0
+VOICE_PASS=14
+```
+
+The full check (offline 109, runtime 13) passed:
+
+```text
+PASS_COUNT=122
+FAIL_COUNT=0
+EXITCODE=0
+```
+
+The `Chief voice` group has 14 assertions, 7 per file: the section heading (`## Voice and formatting` in the agent, `## Voice and readability` in the skill); the three anchored bullets "One idea per line", "Cap visible lists at 5 items", and "Safety and clarity override brevity"; and the intake correction's three checks — the file contains "their text also follows these line rules", contains "a single long line is not proportional detail", and does not contain "one line each". The protocol group remains at 21, the shell group at 5, and the recovery group at 8.
+
+Negative tests, each on a fresh temp copy with `-SkipRuntime` and deleted afterwards:
+
+1. Rewording the line-rules anchor in a temp `agents\chief.md` produced exactly one failure:
+
+```text
+FAIL agents\chief.md keeps the protocol text under the line rules
+exit 1
+```
+
+2. Injecting `One line each` (capital O) once into a temp `skills\as-chief\SKILL.md` produced exactly one failure:
+
+```text
+FAIL skills\as-chief\SKILL.md no longer says 'one line each' for the intake sections
+exit 1
+```
+
+The old case-sensitive check would have passed; the hardened regex caught it.
+
+All other groups still passed in both runs.
+
+Final tightening round: three prompt shapes were fixed in both files — the voice intro now reads "These rules govern the response body, and the line rules also govern the protocol text."; the three intake skeleton placeholders read `<one or two short lines>` (one of them `<one or two short lines, from what you inspected>`); and the trivial-request example puts each intake section on its own line instead of one prose paragraph. README and architecture item 5 now carry "(completeness-required evidence exempt)" after "at most five visible list items". The absence assertion hardened from a case-sensitive `.Contains('one line each')` to `-not ($voiceRaw -match '(?i)one line (each|per)')`, with the same message and assertion count; it matches `One line each`, `one line per section`, and `one line per`, does not match `one line of` or `one short block each`, and neither current prompt file matches it. The assertion count and total are unchanged.
+
+SHA256 parity: repository and installed copies match (all `match=True`) — agent `A75218E1C9A5BF11`, skill `D8718A7687E0BF62`, command `317243E8C2C9C111`. Repo state at verification, including this validation edit: six modified files (`README.md`, `agents/chief.md`, `docs/architecture.md`, `docs/validation.md`, `scripts/verify.ps1`, `skills/as-chief/SKILL.md`), no untracked files.
 
 ### Memory
 
@@ -248,6 +346,18 @@ The repo's default memory file uses the working local model and q8 dtype. A plug
 - **Shell prompt rules:** the no-bypass and approval rules for shell writes, commits, pushes, deploys, deletions, credentials, and infrastructure are behavioral and unenforceable.
 - **Destructive-command asks:** the Chief's `shell: *` allow overrides the global `ask` rules, so those asks do not protect Chief shell commands. This is an accepted owner risk, not a safety guarantee.
 - **Injection and exfiltration:** the Chief reads repository content and web output, so an untrusted file or page could prompt-inject it into destructive or exfiltrating shell commands. The prompt rules are the only barrier; the previous `shell` deny and narrow git allowlist blunted this class of attack.
+- **Autonomous recovery adherence:** the recovery contract was verified by text anchors, and the resume path was observed once at the tool level; an installed Chief following the prompt autonomously was not exercised.
+- **Second-failure stop:** the stop after another failure is asserted by anchors only; no second failure was forced during validation.
+- **Recovery anchor fragility:** the one-retry cap is matched by an exact phrase, so rewording it breaks the check.
+- **Live incident scope:** the observed resume covered a quota error only, not network, timeout, provider 5xx, or interrupted-run variants.
+- **Voice checks are lexical:** the 14 assertions prove the section heading and anchor phrases exist and that "one line each" is absent; they do not measure rendered line length, layout, wrapping of the intake sections, density, list capping, or safety-over-brevity behavior in responses. No readability improvement was measured.
+- **Voice absence check is shallow:** the "one line each" check passes on a file that merely dropped the phrase, without confirming the replacement wording is correct.
+- **Voice is prompt-level:** the style rules have no runtime enforcement; nothing verifies that a response follows them.
+- **Voice negative-test scope:** the two negative tests cover one line-rules anchor and the absence check, not every voice assertion.
+- **Voice absence regex coverage:** the regex matches `one line each`, `one line per section`, and `one line per`, but not equivalents such as "one sentence per section" or "single line each".
+- **Voice placeholder wording not asserted:** no check verifies the `<one or two short lines>` placeholders or the per-line trivial-request example.
+- **Docs text outside `verify.ps1`:** the checks read `agents\chief.md` and `skills\as-chief\SKILL.md`, not `README.md` or `docs\architecture.md`, so the docs qualifier is not machine-verified.
+- **Voice bullet count not asserted:** the group does not check that the section has 14 bullets.
 - **DCP:** loaded and configured, but a long-session pruning stress test was not performed.
 - **Statusline plugin:** evaluated and removed. It is TUI-only and could not be validated non-interactively; keeping it would add risk without being required.
 - **Paid models:** unavailable until credit is added; the router is free-only.

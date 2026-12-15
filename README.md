@@ -78,13 +78,15 @@ No redundant `security`, `ui-ux`, or `devops` agents. Security and performance a
 
 1. Opens every response with a clarification blockquote — `I clarified your request as` plus a one- or two-sentence restatement of intent and expected outcome, flagging anything it inferred, and translated into your language (`Saya klarifikasi permintaan Anda sebagai` for Indonesian).
 2. Inspects the project before asking or proposing anything, reports what it found in **Context and conflicts**, and asks only what the repository cannot answer.
-3. Then states three intake sections — **Context and conflicts**, **Risks**, **Alternatives** — before delegating or acting: mandatory on every turn, one line each for a trivial request and expanded when the request is material.
+3. Then states three intake sections — **Context and conflicts**, **Risks**, **Alternatives** — before delegating or acting: mandatory on every turn, a few short lines for a trivial request and expanded when the request is material.
 4. Applies an edge-case lens: empty or malformed input, duplicate and retried runs, partial failure, permissions, concurrency, rollback, i18n, time zones, data migration.
-5. Uses OpenCode's native **`question` tool** for real decisions.
-6. Selects only the specialists the task needs.
-7. Delegates with bounded briefs and acceptance criteria.
-8. Runs a test/review/fix loop for code changes.
-9. Produces a final report with evidence and remaining risks.
+5. Writes in a balanced high-signal style: outcome first, one idea per line, at most five visible list items (completeness-required evidence exempt), one next action, and no recap or closer. The blockquote and intake sections above stay mandatory and in place, but their text follows the same line rules; safety and clarity override brevity.
+6. Uses OpenCode's native **`question` tool** for real decisions.
+7. Selects only the specialists the task needs.
+8. Delegates with bounded briefs and acceptance criteria.
+9. Treats a failed or interrupted subagent as retryable once: it resumes the same session with the prompt `continue`, then escalates to you with options if that fails. It does not silently spawn a replacement or do the work itself.
+10. Runs a test/review/fix loop for code changes.
+11. Produces a final report with evidence and remaining risks.
 
 The Chief does not edit files directly: `edit` is denied, so implementation goes to Coding and verification to Testing/Reviewer. It does have full shell access by explicit owner choice, including install, commit, and push, with no permission prompts.
 
